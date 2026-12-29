@@ -1,0 +1,443 @@
+openapi: 3.1.0
+info:
+  title: CloudWise API
+  version: 1.0.0
+  description: >
+    REST API for CloudWise (Smart Cloud Cost & Service Advisor). All cost values
+    are simulated ABES Cloud rates in INR; no real cloud resources are created.
+    Endpoints are currently unauthenticated.
+servers:
+  - url: http://localhost:3000
+    description: Local development or production server
+paths:
+  /api/estimate:
+    post:
+      summary: Calculate and save a workload scenario
+      operationId: createEstimate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkloadInput"
+      responses:
+        "201":
+          description: Scenario calculated and persisted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateScenarioResponse"
+        "400":
+          description: Malformed JSON or validation failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "503":
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/scenarios:
+    get:
+      summary: List all saved scenarios (newest first)
+      operationId: listScenarios
+      responses:
+        "200":
+          description: List of saved scenarios
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scenarios]
+                properties:
+                  scenarios:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Scenario"
+        "503":
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      summary: Calculate and save a workload scenario (alias of /api/estimate)
+      operationId: createScenario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkloadInput"
+      responses:
+        "201":
+          description: Scenario calculated and persisted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateScenarioResponse"
+        "400":
+          description: Malformed JSON or validation failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
+        "503":
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/scenarios/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Scenario UUID
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Retrieve a single scenario by UUID
+      operationId: getScenarioById
+      responses:
+        "200":
+          description: Matching scenario
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [scenario]
+                properties:
+                  scenario:
+                    $ref: "#/components/schemas/Scenario"
+        "400":
+          description: Invalid scenario ID (not a UUID)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Scenario not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      summary: Delete a saved scenario by UUID
+      operationId: deleteScenarioById
+      responses:
+        "200":
+          description: Scenario deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted:
+                    type: boolean
+                    const: true
+        "400":
+          description: Invalid scenario ID (not a UUID)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Scenario not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Database unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /health:
+    get:
+      summary: Application and database health check
+      operationId: getHealthRoot
+      responses:
+        "200":
+          description: Application and database are healthy
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: Database is unavailable
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/health:
+    get:
+      summary: Application and database health check (API path alias)
+      operationId: getHealthApi
+      responses:
+        "200":
+          description: Application and database are healthy
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: Database is unavailable
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+components:
+  schemas:
+    WorkloadInput:
+      type: object
+      required:
+        - scenarioName
+        - users
+        - storageGb
+        - dataTransferGb
+        - osControlRequired
+        - campusDataRequired
+        - trafficCurve
+      properties:
+        scenarioName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        users:
+          type: integer
+          minimum: 1
+          maximum: 1000000000
+        storageGb:
+          type: number
+          minimum: 0
+          maximum: 1000000000
+        dataTransferGb:
+          type: number
+          minimum: 0
+          maximum: 1000000000
+        osControlRequired:
+          type: boolean
+        campusDataRequired:
+          type: boolean
+        trafficCurve:
+          type: array
+          minItems: 24
+          maxItems: 24
+          items:
+            type: number
+            minimum: 0
+            maximum: 1000000000
+        hostingPreference:
+          type: string
+          enum: [managed, subscription]
+          default: managed
+        sharedOrganizations:
+          type: boolean
+          default: false
+    Recommendation:
+      type: object
+      required: [service, deployment, reason]
+      properties:
+        service:
+          type: string
+          enum: [IaaS, PaaS, SaaS]
+        deployment:
+          type: string
+          enum: [Public, Private, Hybrid, Community]
+        reason:
+          type: string
+    CostEntry:
+      type: object
+      required: [name, compute, storage, transfer, total]
+      properties:
+        name:
+          type: string
+          enum: [On-demand IaaS, Reserved IaaS, PaaS, SaaS, On-premise]
+        compute:
+          type: number
+        storage:
+          type: number
+        transfer:
+          type: number
+        total:
+          type: number
+    ElasticityHour:
+      type: object
+      required: [hour, traffic, desired, active, capacity, fixed, shortage, unused]
+      properties:
+        hour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        traffic:
+          type: number
+        desired:
+          type: integer
+        active:
+          type: integer
+        capacity:
+          type: number
+        fixed:
+          type: integer
+        shortage:
+          type: number
+        unused:
+          type: number
+    ElasticityResults:
+      type: object
+      required:
+        - hours
+        - peak
+        - peakInstances
+        - vmTier
+        - dynamicInstanceHours
+        - fixedInstanceHours
+        - wastePercent
+        - dynamicCost
+        - fixedCost
+        - saved
+        - breachHours
+      properties:
+        hours:
+          type: array
+          minItems: 24
+          maxItems: 24
+          items:
+            $ref: "#/components/schemas/ElasticityHour"
+        peak:
+          type: number
+        peakInstances:
+          type: integer
+        vmTier:
+          type: string
+          enum: [Small, Medium, Large]
+        dynamicInstanceHours:
+          type: integer
+        fixedInstanceHours:
+          type: integer
+        wastePercent:
+          type: number
+        dynamicCost:
+          type: number
+        fixedCost:
+          type: number
+        saved:
+          type: number
+        breachHours:
+          type: array
+          items:
+            type: integer
+    Scenario:
+      allOf:
+        - $ref: "#/components/schemas/WorkloadInput"
+        - type: object
+          required:
+            - id
+            - recommendation
+            - costs
+            - elasticity
+            - createdAt
+            - updatedAt
+          properties:
+            id:
+              type: string
+              format: uuid
+            recommendation:
+              $ref: "#/components/schemas/Recommendation"
+            costs:
+              type: array
+              minItems: 5
+              maxItems: 5
+              items:
+                $ref: "#/components/schemas/CostEntry"
+            elasticity:
+              $ref: "#/components/schemas/ElasticityResults"
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+    CreateScenarioResponse:
+      type: object
+      required: [scenario, costBreakdown]
+      properties:
+        scenario:
+          $ref: "#/components/schemas/Scenario"
+        costBreakdown:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/CostEntry"
+    HealthResponse:
+      type: object
+      required: [application, database, roll_no, problem, commit_hash]
+      properties:
+        application:
+          type: string
+          const: ok
+        database:
+          type: string
+          enum: [connected, unavailable]
+        roll_no:
+          type: [string, "null"]
+        problem:
+          type: integer
+          const: 2
+        commit_hash:
+          type: [string, "null"]
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+    ValidationErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+        details:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field:
+                type: string
+              message:
+                type: string
