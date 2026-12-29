@@ -1,0 +1,11 @@
+{
+  "scenarioName": "Normal Office Workload",
+  "users": 800,
+  "storageGb": 20,
+  "dataTransferGb": 10,
+  "osControlRequired": false,
+  "campusDataRequired": true,
+  "trafficCurve": [3, 3, 3, 3, 3, 4, 8, 30, 80, 120, 130, 125, 85, 115, 130, 125, 100, 50, 18, 8, 5, 4, 3, 3],
+  "hostingPreference": "managed",
+  "sharedOrganizations": false
+}
