@@ -1,0 +1,11 @@
+{
+  "scenarioName": "College ERP",
+  "users": 800,
+  "storageGb": 20,
+  "dataTransferGb": 10,
+  "osControlRequired": false,
+  "campusDataRequired": true,
+  "trafficCurve": [8, 5, 4, 3, 3, 8, 30, 75, 140, 190, 210, 180, 145, 170, 195, 175, 120, 75, 45, 30, 24, 18, 14, 10],
+  "hostingPreference": "managed",
+  "sharedOrganizations": false
+}
