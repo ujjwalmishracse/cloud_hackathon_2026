@@ -1,0 +1,11 @@
+{
+  "scenarioName": "Food Delivery",
+  "users": 800,
+  "storageGb": 20,
+  "dataTransferGb": 10,
+  "osControlRequired": false,
+  "campusDataRequired": false,
+  "trafficCurve": [15, 10, 6, 4, 4, 6, 12, 30, 45, 38, 35, 80, 160, 145, 70, 45, 50, 95, 165, 210, 185, 120, 65, 30],
+  "hostingPreference": "managed",
+  "sharedOrganizations": false
+}
