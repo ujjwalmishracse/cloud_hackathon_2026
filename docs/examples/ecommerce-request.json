@@ -1,0 +1,11 @@
+{
+  "scenarioName": "E-commerce",
+  "users": 800,
+  "storageGb": 20,
+  "dataTransferGb": 10,
+  "osControlRequired": false,
+  "campusDataRequired": false,
+  "trafficCurve": [25, 18, 12, 8, 8, 12, 25, 45, 75, 90, 105, 120, 125, 135, 140, 145, 155, 175, 195, 205, 180, 125, 75, 40],
+  "hostingPreference": "managed",
+  "sharedOrganizations": false
+}
